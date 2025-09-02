@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Конвертер валют</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #FFC0CB 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        label, select, input {
+            font-size: 20px;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: #FFC0CB;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #e9ecef;
+            margin-top: 20px;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Конвертер валют</h1>
+
+        <form th:action="@{/convert}" method="post">
+            <div>
+                <label>Из:</label>
+                <select name="from">
+                    <option value="SHP" th:selected="${fromCurrency} == 'SHP'">Фунт Святой Елены (SHP)</option>
+                    <option value="RUB" th:selected="${fromCurrency} == 'RUB'">Российский рубль (RUB)</option>
+                    <option value="MXN" th:selected="${fromCurrency} == 'MXN'">Мексиканское песо (MXN)</option>
+                </select>
+            </div>
+            <div>
+                <label>В:</label>
+                <select name="to">
+                    <option value="SHP" th:selected="${toCurrency} == 'SHP'">Фунт Святой Елены (SHP)</option>
+                    <option value="RUB" th:selected="${toCurrency} == 'RUB'">Российский рубль (RUB)</option>
+                    <option value="MXN" th:selected="${toCurrency} == 'MXN'">Мексиканское песо (MXN)</option>
+                </select>
+            </div>
+            <div class="parameters">
+                <label>Сумма:</label>
+                <input type="number" step="any" name="amount" min="0" th:value="${amount}" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Конвертировать</button>
+        </form>
+
+        <div th:if="${result != null}" class="result">
+            <h3>Результат конвертации:</h3>
+            <p th:text="${amount + ' ' + fromCurrency + ' = ' + result + ' ' + toCurrency}"></p>
+        </div>
+
+        <form method="get" action="/home">
+            <input type="submit" value="На главную" class="btn btn-secondary">
+        </form>
+    </div>
+</body>
+</html>

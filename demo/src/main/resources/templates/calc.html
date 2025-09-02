@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #FFC0CB 100%);
+            padding: 20px;
+        }
+
+        .calculator {
+            background-color: #1a1a1a;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 320px;
+            overflow: hidden;
+        }
+
+        .display {
+            background-color: #0f0f0f;
+            color: white;
+            padding: 30px 20px;
+            text-align: right;
+        }
+
+        .current-operation {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-top: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 1px;
+            background-color: #333;
+        }
+
+        .button {
+            border: none;
+            background-color: #2a2a2a;
+            color: white;
+            font-size: 1.5rem;
+            padding: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .operator {
+            background-color: #323232;
+            color: #FFC0CB;
+        }
+
+        .equals {
+            background-color: #FFC0CB;
+            color: white;
+            grid-column: span 1;
+        }
+
+        .clear, .backspace {
+            background-color: #252525;
+            color: #ff007f;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #e9ecef;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="calculator">
+    <div class="display">
+        <div id="operation" class="current-operation"></div>
+    </div>
+    <form id="calc-form" method="post" action="/calculate">
+        <input type="hidden" name="a" id="input-a">
+        <input type="hidden" name="b" id="input-b">
+        <input type="hidden" name="op" id="input-op">
+    </form>
+    <div class="buttons">
+        <button class="button clear">C</button>
+        <button class="button backspace">⌫</button>
+        <button class="button operator">%</button>
+        <button class="button operator">÷</button>
+
+        <button class="button">7</button>
+        <button class="button">8</button>
+        <button class="button">9</button>
+        <button class="button operator">×</button>
+
+        <button class="button">4</button>
+        <button class="button">5</button>
+        <button class="button">6</button>
+        <button class="button operator">-</button>
+
+        <button class="button">1</button>
+        <button class="button">2</button>
+        <button class="button">3</button>
+        <button class="button operator">+</button>
+
+        <button class="button zero">0</button>
+        <button class="button">.</button>
+        <button class="button equals">=</button>
+    </div>
+</div>
+
+
+
+<script>
+    (function() {
+        const operationEl = document.getElementById('operation');
+        const form = document.getElementById('calc-form');
+        const inA = document.getElementById('input-a');
+        const inB = document.getElementById('input-b');
+        const inOp = document.getElementById('input-op');
+
+        let current = '';
+        let operator = '';
+        let first = '';
+
+        function updateDisplay() {
+            operationEl.textContent = `${first} ${operator} ${current}`.trim();
+        }
+
+        function onDigit(d) {
+            if (d === '.') {
+                if (current.includes('.')) return;
+                if (current === '') current = '0';
+            }
+            current += d;
+            updateDisplay();
+        }
+
+        function onOperator(op) {
+            if (current === '' && first === '') return;
+            if (first === '') {
+                first = current === '' ? '0' : current;
+                current = '';
+            }
+            operator = op;
+            updateDisplay();
+        }
+
+        function onBackspace() {
+            if (current.length > 0) {
+                current = current.slice(0, -1);
+                updateDisplay();
+            }
+        }
+
+        function onClear() {
+            current = '';
+            operator = '';
+            first = '';
+            updateDisplay();
+        }
+
+        function onEquals() {
+            if (first === '' || operator === '' || current === '') return;
+            inA.value = first;
+            inB.value = current;
+            // Map pretty symbols to backend ops
+            let opToSend = operator;
+            if (opToSend === '×') opToSend = '*';
+            if (opToSend === '÷') opToSend = '/';
+            inOp.value = opToSend;
+            form.submit();
+        }
+
+        document.querySelectorAll('.button').forEach(btn => {
+            const text = btn.textContent.trim();
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (btn.classList.contains('clear')) return onClear();
+                if (btn.classList.contains('backspace')) return onBackspace();
+                if (btn.classList.contains('equals')) return onEquals();
+                if (btn.classList.contains('operator')) return onOperator(text);
+                // digit or dot
+                onDigit(text);
+            });
+        });
+
+        updateDisplay();
+    })();
+</script>
+</body>
+</html>
