@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список учителей</title>
+  <script src="https://cdn.jsdelivr.net/npm/thymeleaf@3/dist/thymeleaf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/thymeleaf@3/dist/thymeleaf.min.js"></script>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+<header class="header">
+  <nav class="nav">
+    <a href="/students" class="nav-link">Студенты</a>
+    <a href="/teachers" class="nav-link active">Учителя</a>
+    <a href="/subjects" class="nav-link">Предметы</a>
+  </nav>
+</header>
+<div class="container">
+  <h1>Список учителей</h1>
+  <form class="card" action="/teachers/search" method="get" style="margin-bottom:12px; display:grid; grid-template-columns: 1fr auto auto; gap:8px;">
+    <input type="text" name="q" placeholder="Поиск (имя/фамилия/отчество)">
+    <button class="btn">Искать</button>
+    <a class="btn" href="/teachers">Сброс</a>
+  </form>
+
+  <form class="card" action="/teachers/filter" method="get" style="margin-bottom:12px; display:grid; grid-template-columns: repeat(3, 1fr) auto; gap:8px;">
+    <input type="text" name="name" placeholder="Имя">
+    <input type="text" name="lastName" placeholder="Фамилия">
+    <input type="text" name="middleName" placeholder="Отчество">
+    <button class="btn">Фильтровать</button>
+  </form>
+
+  <form class="card form-grid" action="/teachers/add" method="post">
+    <input type="text" name="name" placeholder="Имя" required>
+    <input type="text" name="lastName" placeholder="Фамилия" required>
+    <input type="text" name="middleName" placeholder="Отчество" required>
+    <button type="submit" class="btn primary">Добавить учителя</button>
+  </form>
+
+  <h2>Все учителя</h2>
+  <div class="card">
+    <ul class="list">
+      <th:block th:each="teacher : ${teachers}">
+        <li class="list-item">
+          <label style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" class="bulk-delete-checkbox" th:value="${teacher.id}"/>
+            <div class="item-main" th:text="${teacher.name} + ' ' + ${teacher.lastName} + ' ' + ${teacher.middleName}"></div>
+          </label>
+          <form class="inline" action="/teachers/update" method="post">
+            <input type="hidden" name="id" th:value="${teacher.id}"/>
+            <input type="text" name="name" placeholder="Имя" required/>
+            <input type="text" name="lastName" placeholder="Фамилия" required/>
+            <input type="text" name="middleName" placeholder="Отчество" required/>
+            <button type="submit" class="btn">Обновить</button>
+          </form>
+          <form class="inline" action="/teachers/delete" method="post">
+            <input type="hidden" name="id" th:value="${teacher.id}"/>
+            <button type="submit" class="btn danger">Удалить</button>
+          </form>
+        </li>
+      </th:block>
+    </ul>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px; gap:8px;" th:if="${teachers.size() > 0}">
+      <button class="btn danger" onclick="bulkDeleteTeachers()">Удалить выбранные</button>
+    </div>
+  </div>
+
+  <script>
+    function bulkDeleteTeachers() {
+      const checkboxes = document.querySelectorAll('.bulk-delete-checkbox:checked');
+      const ids = Array.from(checkboxes).map(cb => cb.value);
+      if (ids.length === 0) {
+        alert('Выберите элементы для удаления');
+        return;
+      }
+      
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/teachers/delete/bulk';
+      
+      ids.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ids';
+        input.value = id;
+        form.appendChild(input);
+      });
+      
+      document.body.appendChild(form);
+      form.submit();
+    }
+  </script>
+
+  <div class="pagination" th:if="${totalPages} > 1">
+    <a class="page-link" th:classappend="${page == 1} ? ' disabled'" th:href="@{'/teachers'(page=${page-1},size=${size})}">«</a>
+    <span class="page-info" th:text="${page} + ' / ' + ${totalPages}"></span>
+    <a class="page-link" th:classappend="${page == totalPages} ? ' disabled'" th:href="@{'/teachers'(page=${page+1},size=${size})}">»</a>
+  </div>
+</div>
+</body>
+</html>
+
+

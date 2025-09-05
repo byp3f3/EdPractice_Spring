@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список предметов</title>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+<header class="header">
+  <nav class="nav">
+    <a href="/students" class="nav-link">Студенты</a>
+    <a href="/teachers" class="nav-link">Учителя</a>
+    <a href="/subjects" class="nav-link active">Предметы</a>
+  </nav>
+</header>
+<div class="container">
+  <h1>Список предметов</h1>
+  <form class="card" action="/subjects/search" method="get" style="margin-bottom:12px; display:grid; grid-template-columns: 1fr auto auto; gap:8px;">
+    <input type="text" name="q" placeholder="Поиск (название/описание)">
+    <button class="btn">Искать</button>
+    <a class="btn" href="/subjects">Сброс</a>
+  </form>
+
+  <form class="card" action="/subjects/filter" method="get" style="margin-bottom:12px; display:grid; grid-template-columns: repeat(3, 1fr) auto; gap:8px;">
+    <input type="text" name="title" placeholder="Название">
+    <input type="text" name="description" placeholder="Описание">
+    <input type="text" name="contains" placeholder="Содержит в описании">
+    <button class="btn">Фильтровать</button>
+  </form>
+
+  <form class="card form-grid" action="/subjects/add" method="post">
+    <input type="text" name="title" placeholder="Название" required>
+    <input type="text" name="description" placeholder="Описание" required>
+    <button type="submit" class="btn primary">Добавить предмет</button>
+  </form>
+
+  <h2>Все предметы</h2>
+  <div class="card">
+    <ul class="list">
+      <th:block th:each="subject : ${subjects}">
+        <li class="list-item">
+          <label style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" class="bulk-delete-checkbox" th:value="${subject.id}"/>
+            <div class="item-main" th:text="${subject.title} + ' — ' + ${subject.description}"></div>
+          </label>
+          <form class="inline" action="/subjects/update" method="post">
+            <input type="hidden" name="id" th:value="${subject.id}"/>
+            <input type="text" name="title" placeholder="Название" required/>
+            <input type="text" name="description" placeholder="Описание" required/>
+            <button type="submit" class="btn">Обновить</button>
+          </form>
+          <form class="inline" action="/subjects/delete" method="post">
+            <input type="hidden" name="id" th:value="${subject.id}"/>
+            <button type="submit" class="btn danger">Удалить</button>
+          </form>
+        </li>
+      </th:block>
+    </ul>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px; gap:8px;" th:if="${subjects.size() > 0}">
+      <button class="btn danger" onclick="bulkDeleteSubjects()">Удалить выбранные</button>
+    </div>
+  </div>
+
+  <script>
+    function bulkDeleteSubjects() {
+      const checkboxes = document.querySelectorAll('.bulk-delete-checkbox:checked');
+      const ids = Array.from(checkboxes).map(cb => cb.value);
+      if (ids.length === 0) {
+        alert('Выберите элементы для удаления');
+        return;
+      }
+      
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/subjects/delete/bulk';
+      
+      ids.forEach(id => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ids';
+        input.value = id;
+        form.appendChild(input);
+      });
+      
+      document.body.appendChild(form);
+      form.submit();
+    }
+  </script>
+
+  <div class="pagination" th:if="${totalPages} > 1">
+    <a class="page-link" th:classappend="${page == 1} ? ' disabled'" th:href="@{'/subjects'(page=${page-1},size=${size})}">«</a>
+    <span class="page-info" th:text="${page} + ' / ' + ${totalPages}"></span>
+    <a class="page-link" th:classappend="${page == totalPages} ? ' disabled'" th:href="@{'/subjects'(page=${page+1},size=${size})}">»</a>
+  </div>
+</div>
+</body>
+</html>
+
+
