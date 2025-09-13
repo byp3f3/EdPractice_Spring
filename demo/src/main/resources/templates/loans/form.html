@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${title}">Выдача</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+    <h2 th:text="${title}">Выдача</h2>
+    <hr/>
+  </header>
+<section class="page card">
+    <form th:action="${loan.id} != null ? @{'/loans/' + ${loan.id}} : @{/loans}"
+          th:object="${loan}" method="post">
+        <div class="row">
+            <label>Книга</label>
+            <select th:field="*{book.id}">
+                <option value="" disabled selected>Выберите книгу</option>
+                <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.title}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Читатель</label>
+            <select th:field="*{member.id}">
+                <option value="" disabled selected>Выберите читателя</option>
+                <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.lastName + ' ' + m.firstName}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Дата выдачи</label>
+            <input type="date" th:field="*{loanDate}" />
+        </div>
+        <div class="row">
+            <label>Срок возврата</label>
+            <input type="date" th:field="*{dueDate}" />
+        </div>
+        <div class="row">
+            <label>Дата возврата</label>
+            <input type="date" th:field="*{returnDate}" />
+        </div>
+        <div class="actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn" th:href="@{/loans}">Отмена</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>
+
+

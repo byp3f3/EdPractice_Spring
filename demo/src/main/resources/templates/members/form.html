@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${title}">Читатель</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+    <h2 th:text="${title}">Читатель</h2>
+    <hr/>
+  </header>
+<section class="page card">
+    <form th:action="${member.id} != null ? @{'/members/' + ${member.id}} : @{/members}"
+          th:object="${member}" method="post">
+        <div class="row">
+            <label>Имя</label>
+            <input type="text" th:field="*{firstName}" />
+        </div>
+        <div class="row">
+            <label>Фамилия</label>
+            <input type="text" th:field="*{lastName}" />
+        </div>
+        <div class="row">
+            <label>Email</label>
+            <input type="email" th:field="*{email}" />
+        </div>
+        <div class="row">
+            <label>Телефон</label>
+            <input type="text" th:field="*{phone}" />
+        </div>
+        <div class="row">
+            <label>Дата рождения</label>
+            <input type="date" th:field="*{birthDate}" />
+        </div>
+        <div class="actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn" th:href="@{/members}">Отмена</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>
+
+

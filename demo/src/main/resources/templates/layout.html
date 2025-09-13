@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} ?: 'Library'"></title>
+    <link rel="stylesheet" th:href="@{/static/styles.css}" />
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        header { margin-bottom: 16px; }
+        nav a { margin-right: 12px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 8px; border-bottom: 1px solid #ddd; }
+        form .row { margin-bottom: 10px; }
+        .actions { display: flex; gap: 8px; }
+    </style>
+    <th:block th:replace="~{::head}"></th:block>
+    <th:block th:replace="~{::styles}"></th:block>
+    <th:block th:replace="~{::scripts}"></th:block>
+    <th:block th:replace="~{::meta}"></th:block>
+    <th:block th:replace="~{::links}"></th:block>
+</head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+</header>
+
+<main>
+    <th:block th:replace="~{::content}"></th:block>
+    <div th:if="${#fields.hasErrors()}" style="color:red;">
+        <p th:each="err : ${#fields.errors('*')}" th:text="${err}"></p>
+    </div>
+</main>
+
+</body>
+</html>
+
+

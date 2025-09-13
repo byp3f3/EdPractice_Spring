@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Книги</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+  </header>
+<section class="page">
+    <div class="toolbar">
+        <div class="page-title">
+            <h2>Книги</h2>
+            <span class="muted" th:text="${books.totalElements}"></span>
+        </div>
+        <a class="btn primary" th:href="@{/books/create}">+ Добавить</a>
+    </div>
+    <div class="filter-section">
+        <form method="get" th:action="@{/books}">
+            <div class="grid cols-4">
+                <div class="form-group">
+                    <label for="q">Поиск по названию или ISBN</label>
+                    <input type="text" id="q" name="q" th:value="${q}" placeholder="Введите название или ISBN"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="authorId">Автор</label>
+                    <select id="authorId" name="authorId">
+                        <option value="">Все авторы</option>
+                        <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.firstName + ' ' + author.lastName}" 
+                                th:selected="${authorId != null and authorId == author.id}"></option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="genreId">Жанр</label>
+                    <select id="genreId" name="genreId">
+                        <option value="">Все жанры</option>
+                        <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}" 
+                                th:selected="${genreId != null and genreId == genre.id}"></option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="publisherId">Издательство</label>
+                    <select id="publisherId" name="publisherId">
+                        <option value="">Все издательства</option>
+                        <option th:each="publisher : ${publishers}" th:value="${publisher.id}" th:text="${publisher.name}" 
+                                th:selected="${publisherId != null and publisherId == publisher.id}"></option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid cols-4" style="margin-top: 12px;">
+                <div class="form-group">
+                    <label for="yearFrom">Год издания от</label>
+                    <input type="number" id="yearFrom" name="yearFrom" th:value="${yearFrom}" placeholder="1900" min="1400" max="2100"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="yearTo">Год издания до</label>
+                    <input type="number" id="yearTo" name="yearTo" th:value="${yearTo}" placeholder="2024" min="1400" max="2100"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort">Сортировка</label>
+                    <select id="sort" name="sort">
+                        <option value="title" th:selected="${sort == 'title'}">По названию</option>
+                        <option value="publicationYear" th:selected="${sort == 'publicationYear'}">По году</option>
+                        <option value="isbn" th:selected="${sort == 'isbn'}">По ISBN</option>
+                        <option value="availableQuantity" th:selected="${sort == 'availableQuantity'}">По количеству</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Направление сортировки</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="direction" value="asc" th:checked="${direction == 'asc'}" /> По возрастанию
+                        </label>
+                        <label>
+                            <input type="radio" name="direction" value="desc" th:checked="${direction == 'desc'}" /> По убыванию
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions" style="margin-top: 16px;">
+                <button class="btn secondary" type="submit">Применить фильтры</button>
+                <a class="btn" th:href="@{/books}">Сбросить</a>
+            </div>
+        </form>
+    </div>
+    <table class="card">
+        <thead>
+        <tr>
+            <th>Название</th>
+            <th>ISBN</th>
+            <th>Год</th>
+            <th>Издательство</th>
+            <th>Доступно</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${books.content}">
+            <td th:text="${b.title}"></td>
+            <td th:text="${b.isbn}"></td>
+            <td th:text="${b.publicationYear}"></td>
+            <td th:text="${b.publisher != null ? b.publisher.name : ''}"></td>
+            <td th:text="${b.availableQuantity}"></td>
+            <td>
+                <a class="btn" th:href="@{'/books/' + ${b.id} + '/edit'}">Изменить</a>
+                <form th:action="@{'/books/' + ${b.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="toolbar">
+        <div class="muted">Стр. <span th:text="${books.number + 1}"></span> / <span th:text="${books.totalPages}"></span></div>
+        <div class="actions">
+            <a class="btn" th:if="${books.hasPrevious()}" 
+               th:href="@{/books(page=${books.number - 1}, size=${books.size}, q=${q}, authorId=${authorId}, genreId=${genreId}, publisherId=${publisherId}, yearFrom=${yearFrom}, yearTo=${yearTo}, sort=${sort}, direction=${direction})}">Назад</a>
+            <a class="btn" th:if="${books.hasNext()}" 
+               th:href="@{/books(page=${books.number + 1}, size=${books.size}, q=${q}, authorId=${authorId}, genreId=${genreId}, publisherId=${publisherId}, yearFrom=${yearFrom}, yearTo=${yearTo}, sort=${sort}, direction=${direction})}">Вперёд</a>
+        </div>
+    </div>
+    <div th:if="${books.totalElements == 0}">Нет книг</div>
+</section>
+</body>
+</html>
+

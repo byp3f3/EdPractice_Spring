@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${title}">Книга</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+    <h2 th:text="${title}">Книга</h2>
+    <hr/>
+  </header>
+<section class="page card">
+    <form th:action="${book.id} != null ? @{'/books/' + ${book.id}} : @{/books}"
+          th:object="${book}" method="post">
+        <div class="row">
+            <label>Название</label>
+            <input type="text" th:field="*{title}" />
+            <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+        </div>
+        <div class="row">
+            <label>ISBN</label>
+            <input type="text" th:field="*{isbn}" />
+            <div th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></div>
+        </div>
+        <div class="row">
+            <label>Год публикации</label>
+            <input type="number" th:field="*{publicationYear}" />
+        </div>
+        <div class="row">
+            <label>Доступное количество</label>
+            <input type="number" th:field="*{availableQuantity}" />
+        </div>
+        <div class="row">
+            <label>Издательство</label>
+            <select th:field="*{publisher.id}">
+                <option value="" disabled selected>Выберите издательство</option>
+                <option th:each="p : ${publishers}" th:value="${p.id}" th:text="${p.name}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Авторы</label>
+            <select multiple name="authorIds" th:value="${book.authors}">
+                <option th:each="a : ${authors}" th:value="${a.id}" th:text="${a.lastName + ' ' + a.firstName}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Жанры</label>
+            <select multiple name="genreIds" th:value="${book.genres}">
+                <option th:each="g : ${genres}" th:value="${g.id}" th:text="${g.name}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Описание</label>
+            <textarea th:field="*{description}"></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn" th:href="@{/books}">Отмена</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>
+
+

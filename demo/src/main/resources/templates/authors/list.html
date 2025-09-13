@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Авторы</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+    </head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+    <h2>Авторы</h2>
+    <hr/>
+  </header>
+
+<section class="page">
+    <div class="toolbar">
+        <div class="page-title">
+            <h2>Авторы</h2>
+            <span class="muted" th:text="${authors.totalElements}"></span>
+        </div>
+        <a class="btn primary" th:href="@{/authors/create}">+ Добавить</a>
+    </div>
+    <div class="filter-section">
+        <form method="get" th:action="@{/authors}">
+            <div class="grid cols-3">
+                <div class="form-group">
+                    <label for="q">Поиск по имени или фамилии</label>
+                    <input type="text" id="q" name="q" th:value="${q}" placeholder="Введите имя или фамилию"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort">Сортировка</label>
+                    <select id="sort" name="sort">
+                        <option value="lastName" th:selected="${sort == 'lastName'}">По фамилии</option>
+                        <option value="firstName" th:selected="${sort == 'firstName'}">По имени</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Направление сортировки</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="direction" value="asc" th:checked="${direction == 'asc'}" /> По возрастанию
+                        </label>
+                        <label>
+                            <input type="radio" name="direction" value="desc" th:checked="${direction == 'desc'}" /> По убыванию
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions" style="margin-top: 16px;">
+                <button class="btn secondary" type="submit">Применить фильтры</button>
+                <a class="btn" th:href="@{/authors}">Сбросить</a>
+            </div>
+        </form>
+    </div>
+    <table class="card">
+        <thead>
+        <tr>
+            <th>Фамилия</th>
+            <th>Имя</th>
+            <th>Био</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${authors.content}">
+            <td th:text="${a.lastName}"></td>
+            <td th:text="${a.firstName}"></td>
+            <td th:text="${a.bio}"></td>
+            <td>
+                <a class="btn" th:href="@{'/authors/' + ${a.id} + '/edit'}">Изменить</a>
+                <form th:action="@{'/authors/' + ${a.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="toolbar">
+        <div class="muted">Стр. <span th:text="${authors.number + 1}"></span> / <span th:text="${authors.totalPages}"></span></div>
+        <div class="actions">
+            <a class="btn" th:if="${authors.hasPrevious()}"
+               th:href="@{/authors(page=${authors.number - 1}, size=${authors.size}, q=${q}, sort=${sort}, direction=${direction})}">Назад</a>
+            <a class="btn" th:if="${authors.hasNext()}"
+               th:href="@{/authors(page=${authors.number + 1}, size=${authors.size}, q=${q}, sort=${sort}, direction=${direction})}">Вперёд</a>
+        </div>
+    </div>
+    <div th:if="${authors.totalElements == 0}">Нет авторов</div>
+</section>
+</body>
+</html>
+
+

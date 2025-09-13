@@ -1,0 +1,88 @@
+Требования:
+ 1)  необходимо просто подключить выбранной СУБД (pgAdmin), сделать валидацию на каждое поле с помощью аннотаций(пример @NotBlank или @Size)
+ 2) Сделать 5-6 сущностей (предметная область - библиотека), которые в будут связаны 1к1, 1кМ, МкМ реализовать методы CRUD для каждой таблицы, если у таблицы есть связь они должны выводиться в выпадающий список
+ 3) реализовать поиск пагинацию, фильтрация, сортировку, логическое удаление физическое удаление
+
+для начала составь план реализации
+
+### Сущности и атрибуты
+
+- Author
+  - id: Long — @Id, @GeneratedValue
+  - firstName: String — @NotBlank, @Size(min=2, max=50)
+  - lastName: String — @NotBlank, @Size(min=2, max=50)
+  - bio: String — @Size(max=2000)
+  - deleted: Boolean — @NotNull (мягкое удаление, по умолчанию false)
+  - Связи:
+    - books: Set<Book> — @ManyToMany(mappedBy = "authors")
+
+- Genre
+  - id: Long — @Id, @GeneratedValue
+  - name: String — @NotBlank, @Size(min=2, max=50)
+  - description: String — @Size(max=500)
+  - deleted: Boolean — @NotNull
+  - Связи:
+    - books: Set<Book> — @ManyToMany(mappedBy = "genres")
+
+- Publisher (издательство)
+  - id: Long — @Id, @GeneratedValue
+  - name: String — @NotBlank, @Size(min=2, max=100)
+  - address: String — @Size(max=200)
+  - email: String — @Email, @Size(max=100)
+  - phone: String — @Pattern(...), @Size(max=20)
+  - deleted: Boolean — @NotNull
+  - Связи:
+    - books: List<Book> — @OneToMany(mappedBy = "publisher")
+
+- Book
+  - id: Long — @Id, @GeneratedValue
+  - title: String — @NotBlank, @Size(min=1, max=200)
+  - isbn: String — @NotBlank, @Size(min=10, max=17)
+  - publicationYear: Integer — @Min(1400), @Max(2100)
+  - availableQuantity: Integer — @NotNull, @Min(0)
+  - description: String — @Size(max=2000)
+  - deleted: Boolean — @NotNull
+  - Связи:
+    - publisher: Publisher — @ManyToOne, @JoinColumn(nullable = false)
+    - authors: Set<Author> — @ManyToMany; @JoinTable(name = "book_author", joinColumns = @JoinColumn(name="book_id"), inverseJoinColumns = @JoinColumn(name="author_id"))
+    - genres: Set<Genre> — @ManyToMany; @JoinTable(name = "book_genre", joinColumns = @JoinColumn(name="book_id"), inverseJoinColumns = @JoinColumn(name="genre_id"))
+    - loans: List<Loan> — @OneToMany(mappedBy = "book")
+
+- Member (читатель)
+  - id: Long — @Id, @GeneratedValue
+  - firstName: String — @NotBlank, @Size(min=2, max=50)
+  - lastName: String — @NotBlank, @Size(min=2, max=50)
+  - email: String — @Email, @NotBlank, @Size(max=100)
+  - phone: String — @Pattern(...), @Size(max=20)
+  - birthDate: LocalDate — @Past
+  - deleted: Boolean — @NotNull
+  - Связи:
+    - loans: List<Loan> — @OneToMany(mappedBy = "member")
+
+- Loan (выдача)
+  - id: Long — @Id, @GeneratedValue
+  - loanDate: LocalDate — @PastOrPresent
+  - dueDate: LocalDate — @Future (и кастомная проверка: после loanDate)
+  - returnDate: LocalDate — опционально, @PastOrPresent
+  - deleted: Boolean — @NotNull
+  - Связи:
+    - member: Member — @ManyToOne, @JoinColumn(nullable = false)
+    - book: Book — @ManyToOne, @JoinColumn(nullable = false)
+
+### Связи для выпадающих списков
+
+- Book: множественный выбор `authors`, множественный выбор `genres`, одиночный `publisher`.
+- Loan: одиночный выбор `member` и `book` (показывать только `deleted=false`; для книг — где `availableQuantity > 0`).
+- В формах редактирования подтягивать текущие связи.
+
+### Поиск/фильтрация/сортировка/пагинация (примеры)
+
+- Book: title like, isbn equals, year range, by authorId(s), by genreId(s), by publisherId, onlyActive; сортировка по title/year; `Pageable`.
+- Member: lastName/email like, birthDate range, onlyActive.
+- Loan: status, date ranges (loan/due/return), memberId, bookId; сортировка по dueDate/status.
+
+### Удаление
+
+- Мягкое: `deleted = true` (скрывать во всех списках и выпадающих).
+- Жёсткое: отдельные админ-эндпоинты, запрет если есть критичные ссылки (или с каскадами, где допустимо).
+
