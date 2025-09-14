@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title th:text="${title}">Книга</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h1>Библиотека</h1>
+        <form th:action="@{/logout}" method="post" style="margin: 0;" sec:authorize="isAuthenticated()">
+            <button type="submit" class="btn danger" style="font-size: 12px; padding: 6px 10px;">Выйти</button>
+        </form>
+    </div>
+    <nav>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Профиль</a>
+        <a th:href="@{/books}" sec:authorize="hasAnyRole('USER', 'LIBRARIAN', 'ADMIN')">Книги</a>
+        <a th:href="@{/authors}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Авторы</a>
+        <a th:href="@{/genres}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Жанры</a>
+        <a th:href="@{/publishers}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Издательства</a>
+        <a th:href="@{/members}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+        <a th:href="@{/loans}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Выдачи</a>
+    </nav>
+    <h2 th:text="${title}">Книга</h2>
+    <hr/>
+</header>
+<section class="page card">
+    <form th:action="${book.id} != null ? @{'/books/' + ${book.id}} : @{/books}"
+          th:object="${book}" method="post">
+        <div class="row">
+            <label>Название</label>
+            <input type="text" th:field="*{title}" />
+            <div th:if="${#fields.hasErrors('title')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{title}"></div>
+        </div>
+        <div class="row">
+            <label>ISBN</label>
+            <input type="text" th:field="*{isbn}" />
+            <div th:if="${#fields.hasErrors('isbn')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{isbn}"></div>
+        </div>
+        <div class="row">
+            <label>Год публикации</label>
+            <input type="number" th:field="*{publicationYear}" />
+        </div>
+        <div class="row">
+            <label>Доступное количество</label>
+            <input type="number" th:field="*{availableQuantity}" />
+        </div>
+        <div class="row">
+            <label>Издательство</label>
+            <select th:field="*{publisher.id}">
+                <option value="" disabled selected>Выберите издательство</option>
+                <option th:each="p : ${publishers}" th:value="${p.id}" th:text="${p.name}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Авторы</label>
+            <select multiple name="authorIds" th:value="${book.authors}">
+                <option th:each="a : ${authors}" th:value="${a.id}" th:text="${a.lastName + ' ' + a.firstName}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Жанры</label>
+            <select multiple name="genreIds" th:value="${book.genres}">
+                <option th:each="g : ${genres}" th:value="${g.id}" th:text="${g.name}"></option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Описание</label>
+            <textarea th:field="*{description}"></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn" th:href="@{/books}">Отмена</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

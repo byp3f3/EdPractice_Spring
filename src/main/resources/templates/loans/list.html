@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Выдачи</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h1>Библиотека</h1>
+        <form th:action="@{/logout}" method="post" style="margin: 0;" sec:authorize="isAuthenticated()">
+            <button type="submit" class="btn danger" style="font-size: 12px; padding: 6px 10px;">Выйти</button>
+        </form>
+    </div>
+    <nav>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Профиль</a>
+        <a th:href="@{/books}" sec:authorize="hasAnyRole('USER', 'LIBRARIAN', 'ADMIN')">Книги</a>
+        <a th:href="@{/authors}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Авторы</a>
+        <a th:href="@{/genres}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Жанры</a>
+        <a th:href="@{/publishers}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Издательства</a>
+        <a th:href="@{/members}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+        <a th:href="@{/loans}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Выдачи</a>
+    </nav>
+    <h2>Выдачи</h2>
+    <hr/>
+</header>
+
+<section class="page">
+    <div class="toolbar">
+        <div class="page-title">
+            <h2>Выдачи</h2>
+            <span class="muted" th:text="${loans.totalElements}"></span>
+        </div>
+        <a class="btn primary" th:href="@{/loans/create}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">+ Добавить</a>
+    </div>
+    <div class="filter-section">
+        <form method="get" th:action="@{/loans}">
+            <div class="grid cols-4">
+                <div class="form-group">
+                    <label for="bookId">Книга</label>
+                    <select id="bookId" name="bookId">
+                        <option value="">Все книги</option>
+                        <option th:each="book : ${books}" th:value="${book.id}" th:text="${book.title}" 
+                                th:selected="${bookId != null and bookId == book.id}"></option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="memberId">Читатель</label>
+                    <select id="memberId" name="memberId">
+                        <option value="">Все читатели</option>
+                        <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.lastName + ' ' + member.firstName}" 
+                                th:selected="${memberId != null and memberId == member.id}"></option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loanFrom">Дата выдачи от</label>
+                    <input type="date" id="loanFrom" name="loanFrom" th:value="${loanFrom}"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loanTo">Дата выдачи до</label>
+                    <input type="date" id="loanTo" name="loanTo" th:value="${loanTo}"/>
+                </div>
+            </div>
+            
+            <div class="grid cols-3" style="margin-top: 12px;">
+                <div class="form-group">
+                    <label for="dueFrom">Срок возврата от</label>
+                    <input type="date" id="dueFrom" name="dueFrom" th:value="${dueFrom}"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dueTo">Срок возврата до</label>
+                    <input type="date" id="dueTo" name="dueTo" th:value="${dueTo}"/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort">Сортировка</label>
+                    <select id="sort" name="sort">
+                        <option value="loanDate" th:selected="${sort == 'loanDate'}">По дате выдачи</option>
+                        <option value="dueDate" th:selected="${sort == 'dueDate'}">По сроку возврата</option>
+                        <option value="returnDate" th:selected="${sort == 'returnDate'}">По дате возврата</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 12px;">
+                <div class="form-group">
+                    <label>Направление сортировки</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="direction" value="asc" th:checked="${direction == 'asc'}" /> По возрастанию
+                        </label>
+                        <label>
+                            <input type="radio" name="direction" value="desc" th:checked="${direction == 'desc'}" /> По убыванию
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions" style="margin-top: 16px;">
+                <button class="btn secondary" type="submit">Применить фильтры</button>
+                <a class="btn" th:href="@{/loans}">Сбросить</a>
+            </div>
+        </form>
+    </div>
+    <table class="card">
+        <thead>
+        <tr>
+            <th>Книга</th>
+            <th>Читатель</th>
+            <th>Дата выдачи</th>
+            <th>Дата возврата</th>
+            <th>Срок</th>
+            
+            <th sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${loans.content}">
+            <td th:text="${l.book != null ? l.book.title : ''}"></td>
+            <td th:text="${l.member != null ? l.member.lastName + ' ' + l.member.firstName : ''}"></td>
+            <td th:text="${l.loanDate}"></td>
+            <td th:text="${l.returnDate}"></td>
+            <td th:text="${l.dueDate}"></td>
+            
+            <td sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">
+                <a class="btn" th:href="@{'/loans/' + ${l.id} + '/edit'}">Изменить</a>
+                <form th:action="@{'/loans/' + ${l.id} + '/delete'}" method="post" style="display:inline;">
+                    <button class="btn danger" type="submit">Удалить</button>
+                </form>
+                <form th:if="${l.returnDate} == null" th:action="@{'/loans/' + ${l.id} + '/return'}" method="post" style="display:inline;">
+                    <button class="btn secondary" type="submit">Принять возврат</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="toolbar">
+        <div class="muted">Стр. <span th:text="${loans.number + 1}"></span> / <span th:text="${loans.totalPages}"></span></div>
+        <div class="actions">
+            <a class="btn" th:if="${loans.hasPrevious()}"
+               th:href="@{/loans(page=${loans.number - 1}, size=${loans.size}, bookId=${bookId}, memberId=${memberId}, loanFrom=${loanFrom}, loanTo=${loanTo}, dueFrom=${dueFrom}, dueTo=${dueTo}, sort=${sort}, direction=${direction})}">Назад</a>
+            <a class="btn" th:if="${loans.hasNext()}"
+               th:href="@{/loans(page=${loans.number + 1}, size=${loans.size}, bookId=${bookId}, memberId=${memberId}, loanFrom=${loanFrom}, loanTo=${loanTo}, dueFrom=${dueFrom}, dueTo=${dueTo}, sort=${sort}, direction=${direction})}">Вперёд</a>
+        </div>
+    </div>
+    <div th:if="${loans.totalElements == 0}">Нет выдач</div>
+</section>
+</body>
+</html>
+
+

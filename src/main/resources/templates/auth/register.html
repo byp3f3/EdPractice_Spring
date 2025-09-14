@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Регистрация - Библиотека</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+    <style>
+        :root{--bg:#0f172a;--panel:#111827;--text:#e5e7eb;--muted:#9ca3af;--accent:#22c55e;--accent-2:#3b82f6;--danger:#ef4444;--border:#1f2937}
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a 40%,#111827);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+        header{background:rgba(17,24,39,.6);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;padding:16px 20px;z-index:10}
+        header h1{margin:0 0 6px 0;font-size:20px;letter-spacing:.2px}
+        nav a{color:var(--muted);text-decoration:none;margin-right:12px;padding:6px 10px;border-radius:8px;transition:.2s}
+        nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+        main,section{padding:20px}
+        .card{background:rgba(17,24,39,.7);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+        .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:14px 0}
+        .btn{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;transition:.2s}
+        .btn:hover{background:rgba(255,255,255,.08)}
+        .btn.primary{border-color:transparent;background:linear-gradient(180deg,var(--accent),#16a34a);color:#052e16}
+        .btn.secondary{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),#1d4ed8);color:#eaf2ff}
+        .btn.danger{border-color:transparent;background:linear-gradient(180deg,var(--danger),#b91c1c);color:#fff}
+        table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+        thead th{font-weight:600;color:var(--muted);text-align:left;background:rgba(31,41,55,.6)}
+        th,td{padding:12px 14px;border-bottom:1px solid var(--border)}
+        tbody tr:hover{background:rgba(255,255,255,.03)}
+        form .row{display:flex;gap:8px;flex-direction:column;margin:10px 0}
+        input,select,textarea{width:100%;max-width:560px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;outline:none}
+        input:focus,select:focus,textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+        .grid{display:grid;gap:14px;align-items:end}
+        .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .form-group{display:flex;flex-direction:column;gap:4px}
+        .form-group label{font-size:12px;color:var(--muted);font-weight:500}
+        .filter-section{background:rgba(17,24,39,.4);border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0}
+        .radio-group{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+        .radio-group label{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+        .radio-group input[type="radio"]{width:auto;margin:0}
+        .muted{color:var(--muted)}
+        .actions{display:flex;gap:8px;align-items:center}
+        .page-title{display:flex;align-items:baseline;gap:10px}
+        .page-title h2{margin:0;font-size:22px}
+        .page{max-width:1400px;margin:0 auto}
+        table{table-layout:auto}
+        @media (max-width: 768px){
+        .grid.cols-2{grid-template-columns:1fr}
+        .grid.cols-3{grid-template-columns:1fr}
+        .grid.cols-4{grid-template-columns:repeat(2,1fr)}
+        .toolbar{flex-direction:column;align-items:stretch;gap:12px}
+        .actions{justify-content:center;flex-wrap:wrap}
+        .filter-section{padding:12px}
+        table{font-size:12px}
+        th,td{padding:8px 6px}
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 10px;">
+        <h1>Библиотека</h1>
+    </div>
+    <h2>Регистрация</h2>
+    <hr/>
+</header>
+<section class="page card" style="max-width: 500px; margin: 30px auto;">
+        
+        <form th:action="@{/register}" th:object="${member}" method="post">
+            <div class="row">
+                <label for="username">Имя пользователя:</label>
+                <input type="text" id="username" th:field="*{username}" required>
+                <div th:if="${#fields.hasErrors('username')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{username}"></div>
+            </div>
+            
+            <div class="row">
+                <label for="firstName">Имя:</label>
+                <input type="text" id="firstName" th:field="*{firstName}" required>
+                <div th:if="${#fields.hasErrors('firstName')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{firstName}"></div>
+            </div>
+            
+            <div class="row">
+                <label for="lastName">Фамилия:</label>
+                <input type="text" id="lastName" th:field="*{lastName}" required>
+                <div th:if="${#fields.hasErrors('lastName')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{lastName}"></div>
+            </div>
+            
+            <div class="row">
+                <label for="email">Email:</label>
+                <input type="email" id="email" th:field="*{email}" required>
+                <div th:if="${#fields.hasErrors('email')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{email}"></div>
+            </div>
+            
+            <div class="row">
+                <label for="phone">Телефон:</label>
+                <input type="text" id="phone" th:field="*{phone}">
+                <div th:if="${#fields.hasErrors('phone')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{phone}"></div>
+            </div>
+            
+            <div class="row">
+                <label for="birthDate">Дата рождения:</label>
+                <input type="date" id="birthDate" th:field="*{birthDate}">
+                <div th:if="${#fields.hasErrors('birthDate')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{birthDate}"></div>
+            </div>
+            
+            <div class="row">
+                <label for="password">Пароль:</label>
+                <input type="password" id="password" th:field="*{password}" required>
+                <div style="font-size: 0.875em; color: var(--muted); margin-top: 5px;">
+                    Пароль должен содержать минимум 8 символов, включая цифру, строчную и заглавную буквы, специальный символ
+                </div>
+                <div th:if="${#fields.hasErrors('password')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{password}"></div>
+            </div>
+            
+            <button type="submit" class="btn primary">Зарегистрироваться</button>
+        </form>
+        
+    <div style="text-align: center; margin-top: 15px;">
+        <a th:href="@{/login}">Уже есть аккаунт? Войти</a>
+    </div>
+</section>
+</body>
+</html>

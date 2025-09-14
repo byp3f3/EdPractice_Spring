@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title th:text="${title}">Пользователь</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h1>Библиотека</h1>
+        <form th:action="@{/logout}" method="post" style="margin: 0;" sec:authorize="isAuthenticated()">
+            <button type="submit" class="btn danger" style="font-size: 12px; padding: 6px 10px;">Выйти</button>
+        </form>
+    </div>
+    <nav>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Профиль</a>
+        <a th:href="@{/books}" sec:authorize="hasAnyRole('USER', 'LIBRARIAN', 'ADMIN')">Книги</a>
+        <a th:href="@{/authors}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Авторы</a>
+        <a th:href="@{/genres}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Жанры</a>
+        <a th:href="@{/publishers}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Издательства</a>
+        <a th:href="@{/members}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+        <a th:href="@{/loans}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Выдачи</a>
+    </nav>
+    <h2 th:text="${title}">Пользователь</h2>
+    <hr/>
+</header>
+<section class="page card">
+    <form th:action="${member.id} != null ? @{'/members/' + ${member.id}} : @{/members}"
+          th:object="${member}" method="post">
+          
+        <!-- Основные поля -->
+        <div class="row">
+            <label for="username">Имя пользователя *</label>
+            <input type="text" id="username" th:field="*{username}" required>
+            <div th:if="${#fields.hasErrors('username')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{username}"></div>
+        </div>
+        
+        <div class="row">
+            <label for="firstName">Имя *</label>
+            <input type="text" id="firstName" th:field="*{firstName}" required>
+            <div th:if="${#fields.hasErrors('firstName')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{firstName}"></div>
+        </div>
+        
+        <div class="row">
+            <label for="lastName">Фамилия *</label>
+            <input type="text" id="lastName" th:field="*{lastName}" required>
+            <div th:if="${#fields.hasErrors('lastName')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{lastName}"></div>
+        </div>
+        
+        <div class="row">
+            <label for="email">Email *</label>
+            <input type="email" id="email" th:field="*{email}" required>
+            <div th:if="${#fields.hasErrors('email')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{email}"></div>
+        </div>
+        
+        <div class="row">
+            <label for="phone">Телефон</label>
+            <input type="text" id="phone" th:field="*{phone}">
+            <div th:if="${#fields.hasErrors('phone')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{phone}"></div>
+        </div>
+        
+        <div class="row">
+            <label for="birthDate">Дата рождения</label>
+            <input type="date" id="birthDate" th:field="*{birthDate}">
+            <div th:if="${#fields.hasErrors('birthDate')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{birthDate}"></div>
+        </div>
+        
+        <!-- Пароль (только при создании нового) -->
+        <div class="row" th:if="${member.id == null}">
+            <label for="password">Пароль *</label>
+            <input type="password" id="password" th:field="*{password}" required>
+            <div style="font-size: 0.875em; color: var(--muted); margin-top: 5px;">
+                Минимум 8 символов, включая цифру, строчную и заглавную буквы, специальный символ
+            </div>
+            <div th:if="${#fields.hasErrors('password')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{password}"></div>
+        </div>
+        
+        <!-- Роль -->
+        <div class="row">
+            <label for="role">Роль *</label>
+            <select id="role" th:field="*{role}" required>
+                <option value="USER">Пользователь</option>
+                <option value="LIBRARIAN">Библиотекарь</option>
+                <option value="ADMIN">Администратор</option>
+            </select>
+            <div th:if="${#fields.hasErrors('role')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{role}"></div>
+        </div>
+        
+        <!-- Статус -->
+        <div class="row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="enabled" th:field="*{enabled}" style="width: auto;">
+                <label for="enabled">Активный пользователь</label>
+            </div>
+            <div th:if="${#fields.hasErrors('enabled')}" style="color: var(--danger); font-size: 0.875em; margin-top: 5px;" th:errors="*{enabled}"></div>
+        </div>
+        
+        <div class="actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn" th:href="@{/members}">Отмена</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

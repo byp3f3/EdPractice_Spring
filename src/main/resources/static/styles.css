@@ -1,0 +1,58 @@
+:root{--bg:#0f172a;--panel:#111827;--text:#e5e7eb;--muted:#9ca3af;--accent:#22c55e;--accent-2:#3b82f6;--danger:#ef4444;--border:#1f2937}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a 40%,#111827);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+header{background:rgba(17,24,39,.6);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;padding:16px 20px;z-index:10}
+header h1{margin:0 0 6px 0;font-size:20px;letter-spacing:.2px}
+nav a{color:var(--muted);text-decoration:none;margin-right:12px;padding:6px 10px;border-radius:8px;transition:.2s}
+nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+main,section{padding:20px}
+.card{background:rgba(17,24,39,.7);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:14px 0}
+.btn{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.primary{border-color:transparent;background:linear-gradient(180deg,var(--accent),#16a34a);color:#052e16}
+.btn.secondary{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),#1d4ed8);color:#eaf2ff}
+.btn.danger{border-color:transparent;background:linear-gradient(180deg,var(--danger),#b91c1c);color:#fff}
+table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+thead th{font-weight:600;color:var(--muted);text-align:left;background:rgba(31,41,55,.6)}
+th,td{padding:12px 14px;border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+form .row{display:flex;gap:8px;flex-direction:column;margin:10px 0}
+input,select,textarea{width:100%;max-width:560px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.grid{display:grid;gap:14px;align-items:end}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:var(--muted);font-weight:500}
+.filter-section{background:rgba(17,24,39,.4);border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0}
+.radio-group{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.radio-group label{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+.radio-group input[type="radio"]{width:auto;margin:0}
+.muted{color:var(--muted)}
+.actions{display:flex;gap:8px;align-items:center}
+.page-title{display:flex;align-items:baseline;gap:10px}
+.page-title h2{margin:0;font-size:22px}
+.page{max-width:1400px;margin:0 auto}
+table{table-layout:auto}
+
+/* Pagination styles */
+.pagination-wrapper{display:flex;justify-content:center;margin:20px 0}
+.pagination{display:flex;gap:4px;align-items:center}
+.page-link{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:8px 12px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;color:var(--text);text-decoration:none;transition:.2s;font-size:14px}
+.page-link:hover{background:rgba(255,255,255,.08);color:var(--accent)}
+.page-link.active{background:var(--accent);color:#052e16;border-color:var(--accent);font-weight:600}
+
+@media (max-width: 768px){
+.grid.cols-2{grid-template-columns:1fr}
+.grid.cols-3{grid-template-columns:1fr}
+.grid.cols-4{grid-template-columns:repeat(2,1fr)}
+.toolbar{flex-direction:column;align-items:stretch;gap:12px}
+.actions{justify-content:center;flex-wrap:wrap}
+.filter-section{padding:12px}
+table{font-size:12px}
+th,td{padding:8px 6px}
+}
+

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} ?: 'Library'"></title>
+    <link rel="stylesheet" th:href="@{/static/styles.css}" />
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        header { margin-bottom: 16px; background-color: #f8f9fa; padding: 15px; border-radius: 8px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .user-info { font-size: 14px; color: #495057; }
+        .logout-form { display: inline; }
+        .logout-btn { background: none; border: none; color: #dc3545; cursor: pointer; text-decoration: underline; }
+        nav a { margin-right: 12px; padding: 8px 12px; text-decoration: none; background-color: #007bff; color: white; border-radius: 4px; }
+        nav a:hover { background-color: #0056b3; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 8px; border-bottom: 1px solid #ddd; }
+        form .row { margin-bottom: 10px; }
+        .actions { display: flex; gap: 8px; }
+    </style>
+    <th:block th:replace="~{::head}"></th:block>
+    <th:block th:replace="~{::styles}"></th:block>
+    <th:block th:replace="~{::scripts}"></th:block>
+    <th:block th:replace="~{::meta}"></th:block>
+    <th:block th:replace="~{::links}"></th:block>
+    
+    <!-- Session timeout warning -->
+    <script sec:authorize="isAuthenticated()">
+        let sessionWarningShown = false;
+        let sessionTimeout = 3 * 60 * 1000; // 3 minutes in milliseconds
+        let warningTime = 2.5 * 60 * 1000; // Show warning at 2.5 minutes
+        
+        function resetSessionTimer() {
+            sessionWarningShown = false;
+            clearTimeout(window.sessionWarningTimer);
+            clearTimeout(window.sessionTimeoutTimer);
+            
+            // Show warning 30 seconds before timeout
+            window.sessionWarningTimer = setTimeout(function() {
+                if (!sessionWarningShown) {
+                    sessionWarningShown = true;
+                    if (confirm('Ваша сессия скоро истечёт. Нажмите OK, чтобы продлить сессию.')) {
+                        // Отправить запрос для обновления сессии
+                        fetch('/profile', {method: 'HEAD'}).then(() => {
+                            alert('Сессия продлена.');
+                            resetSessionTimer();
+                        });
+                    }
+                }
+            }, warningTime);
+            
+            // Automatic logout
+            window.sessionTimeoutTimer = setTimeout(function() {
+                alert('Ваша сессия истекла. Вы будете перенаправлены на страницу входа.');
+                window.location.href = '/login?expired';
+            }, sessionTimeout);
+        }
+        
+        // Reset timer on any user activity
+        document.addEventListener('click', resetSessionTimer);
+        document.addEventListener('keypress', resetSessionTimer);
+        document.addEventListener('mousemove', function() {
+            if (!sessionWarningShown) {
+                resetSessionTimer();
+            }
+        });
+        
+        // Initialize timer
+        resetSessionTimer();
+    </script>
+</head>
+<body>
+<header>
+    <div class="header-top" sec:authorize="isAuthenticated()">
+        <h1>Библиотека</h1>
+        <div class="user-info">
+            Привет, <span sec:authentication="principal.fullName"></span>!
+            (<span sec:authentication="principal.role"></span>)
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="logout-btn">Выйти</button>
+            </form>
+        </div>
+    </div>
+    
+    <div sec:authorize="!isAuthenticated()">
+        <h1>Библиотека</h1>
+    </div>
+    
+    <nav>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Профиль</a>
+        <a th:href="@{/books}" sec:authorize="hasAnyRole('USER', 'LIBRARIAN', 'ADMIN')">Книги</a>
+        <a th:href="@{/authors}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Авторы</a>
+        <a th:href="@{/genres}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Жанры</a>
+        <a th:href="@{/publishers}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Издательства</a>
+        <a th:href="@{/members}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+        <a th:href="@{/loans}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Выдачи</a>
+        
+        <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Войти</a>
+        <a th:href="@{/register}" sec:authorize="!isAuthenticated()">Регистрация</a>
+    </nav>
+</header>
+
+<main>
+    <th:block th:replace="~{::content}"></th:block>
+    <div th:if="${#fields.hasErrors()}" style="color:red;">
+        <p th:each="err : ${#fields.errors('*')}" th:text="${err}"></p>
+    </div>
+</main>
+
+</body>
+</html>
+
+

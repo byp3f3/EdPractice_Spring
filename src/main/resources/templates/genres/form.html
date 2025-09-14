@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${title}">Жанр</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <h1>Библиотека</h1>
+    <nav>
+        <a th:href="@{/books}">Книги</a>
+        <a th:href="@{/authors}">Авторы</a>
+        <a th:href="@{/genres}">Жанры</a>
+        <a th:href="@{/publishers}">Издательства</a>
+        <a th:href="@{/members}">Читатели</a>
+        <a th:href="@{/loans}">Выдачи</a>
+    </nav>
+    <h2 th:text="${title}">Жанр</h2>
+    <hr/>
+  </header>
+<section class="page card">
+    <form th:action="${genre.id} != null ? @{'/genres/' + ${genre.id}} : @{/genres}"
+          th:object="${genre}" method="post">
+        <div class="row">
+            <label>Название</label>
+            <input type="text" th:field="*{name}" />
+        </div>
+        <div class="row">
+            <label>Описание</label>
+            <textarea th:field="*{description}"></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+            <a class="btn" th:href="@{/genres}">Отмена</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>
+
+

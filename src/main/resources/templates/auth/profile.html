@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Профиль</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+<header>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h1>Библиотека</h1>
+        <form th:action="@{/logout}" method="post" style="margin: 0;" sec:authorize="isAuthenticated()">
+            <button type="submit" class="btn danger" style="font-size: 12px; padding: 6px 10px;">Выйти</button>
+        </form>
+    </div>
+    <nav>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Профиль</a>
+        <a th:href="@{/books}" sec:authorize="hasAnyRole('USER', 'LIBRARIAN', 'ADMIN')">Книги</a>
+        <a th:href="@{/authors}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Авторы</a>
+        <a th:href="@{/genres}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Жанры</a>
+        <a th:href="@{/publishers}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Издательства</a>
+        <a th:href="@{/members}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+        <a th:href="@{/loans}" sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">Выдачи</a>
+    </nav>
+    <h2>Профиль</h2>
+    <hr/>
+</header>
+
+<section class="page">
+    <div class="card" style="padding: 20px;">
+        <div class="toolbar">
+            <div class="page-title">
+                <h2>Профиль пользователя</h2>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <h3 style="color: var(--muted); margin-bottom: 15px;">Личная информация</h3>
+            <div class="grid cols-2" style="gap: 20px;">
+                <div>
+                    <label class="muted">Имя пользователя:</label>
+                    <div th:text="${member.username}" style="margin-top: 5px;">username</div>
+                </div>
+                <div>
+                    <label class="muted">Полное имя:</label>
+                    <div th:text="${member.fullName}" style="margin-top: 5px;">Full Name</div>
+                </div>
+                <div>
+                    <label class="muted">Email:</label>
+                    <div th:text="${member.email}" style="margin-top: 5px;">email@example.com</div>
+                </div>
+                <div th:if="${member.phone != null}">
+                    <label class="muted">Телефон:</label>
+                    <div th:text="${member.phone}" style="margin-top: 5px;">phone</div>
+                </div>
+                <div th:if="${member.birthDate != null}">
+                    <label class="muted">Дата рождения:</label>
+                    <div th:text="${member.birthDate}" style="margin-top: 5px;">birth date</div>
+                </div>
+                <div>
+                    <label class="muted">Роль:</label>
+                    <div style="margin-top: 5px;">
+                        <span th:if="${member.role.name() == 'USER'}">Пользователь</span>
+                        <span th:if="${member.role.name() == 'LIBRARIAN'}">Библиотекарь</span>
+                        <span th:if="${member.role.name() == 'ADMIN'}">Администратор</span>
+                    </div>
+                </div>
+        </div>
+    </div>
+    
+    <!-- Ваши книги section -->
+    <div class="card" style="padding: 20px; margin-top: 20px;">
+        <div class="toolbar">
+            <div class="page-title">
+                <h2>Ваши книги</h2>
+                <span class="muted" th:text="${userLoans.totalElements} + ' выдач'">0 выдач</span>
+            </div>
+        </div>
+        
+        <!-- Search and Sort Section -->
+        <div class="filter-section" style="margin-bottom: 20px; padding: 15px; background: rgba(255, 255, 255, 0.02); border-radius: 8px;">
+            <form method="get" th:action="@{/profile}">
+                <div class="grid cols-3" style="gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="search">Поиск по названию книги</label>
+                        <input type="text" id="search" name="search" th:value="${search}" placeholder="Введите название книги">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sort">Сортировка</label>
+                        <select id="sort" name="sort">
+                            <option value="loanDate" th:selected="${sort == 'loanDate'}">По дате выдачи</option>
+                            <option value="dueDate" th:selected="${sort == 'dueDate'}">По сроку возврата</option>
+                            <option value="book.title" th:selected="${sort == 'book.title'}">По алфавиту (название)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Направление</label>
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" name="direction" value="asc" th:checked="${direction == 'asc'}" /> По возрастанию
+                            </label>
+                            <label>
+                                <input type="radio" name="direction" value="desc" th:checked="${direction == 'desc'}" /> По убыванию
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn secondary" type="submit">Применить фильтры</button>
+                    <a class="btn" th:href="@{/profile}">Сбросить</a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Loans Table -->
+        <div th:if="${userLoans.content.size() > 0}">
+            <table class="card">
+                <thead>
+                <tr>
+                    <th>Книга</th>
+                    <th>Дата выдачи</th>
+                    <th>Срок возврата</th>
+                    <th>Дата возврата</th>
+                    <th>Статус</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${userLoans.content}">
+                    <td th:text="${loan.book != null ? loan.book.title : ''}">Название книги</td>
+                    <td th:text="${loan.loanDate}">Дата выдачи</td>
+                    <td th:text="${loan.dueDate}">Срок возврата</td>
+                    <td th:text="${loan.returnDate != null ? loan.returnDate : '-'}">Дата возврата</td>
+                    <td>
+                        <span th:if="${loan.returnDate != null}" 
+                              style="background-color: rgba(34, 197, 94, 0.1); color: var(--accent); padding: 4px 8px; border-radius: 12px; font-size: 0.875em; font-weight: bold;">
+                            Возвращена
+                        </span>
+                        <span th:if="${loan.returnDate == null and loan.dueDate.isBefore(T(java.time.LocalDate).now())}" 
+                              style="background-color: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 4px 8px; border-radius: 12px; font-size: 0.875em; font-weight: bold;">
+                            Просрочена
+                        </span>
+                        <span th:if="${loan.returnDate == null and !loan.dueDate.isBefore(T(java.time.LocalDate).now())}" 
+                              style="background-color: rgba(59, 130, 246, 0.1); color: var(--accent-2); padding: 4px 8px; border-radius: 12px; font-size: 0.875em; font-weight: bold;">
+                            На руках
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            
+            <!-- Pagination -->
+            <div th:if="${userLoans.totalPages > 1}" class="pagination-wrapper" style="margin-top: 20px; display: flex; justify-content: center;">
+                <div class="pagination">
+                    <!-- Previous page -->
+                    <a th:if="${userLoans.hasPrevious()}" 
+                       th:href="@{/profile(page=${userLoans.number - 1}, search=${search}, sort=${sort}, direction=${direction})}" 
+                       class="page-link">&laquo;</a>
+                    
+                    <!-- Page numbers -->
+                    <span th:each="i : ${#numbers.sequence(0, userLoans.totalPages - 1)}">
+                        <a th:if="${i != userLoans.number}" 
+                           th:href="@{/profile(page=${i}, search=${search}, sort=${sort}, direction=${direction})}" 
+                           th:text="${i + 1}" 
+                           class="page-link"></a>
+                        <span th:if="${i == userLoans.number}" 
+                              th:text="${i + 1}" 
+                              class="page-link active"></span>
+                    </span>
+                    
+                    <!-- Next page -->
+                    <a th:if="${userLoans.hasNext()}" 
+                       th:href="@{/profile(page=${userLoans.number + 1}, search=${search}, sort=${sort}, direction=${direction})}" 
+                       class="page-link">&raquo;</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Empty state -->
+        <div th:if="${userLoans.content.size() == 0}" style="text-align: center; padding: 40px; color: var(--muted);">
+            <p th:if="${search != null and !search.isEmpty()}">Ничего не найдено по запросу "<strong th:text="${search}"></strong>"</p>
+            <p th:if="${search == null or search.isEmpty()}">У вас пока нет выданных книг</p>
+        </div>
+    </div>
+</section>
+</body>
+</html>
