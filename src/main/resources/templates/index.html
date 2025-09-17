@@ -1,0 +1,28 @@
+<head xmlns:th="http://www.w3.org/1999/xhtml">
+    <meta charset="UTF-8">
+    <title th:text="${title}">Управление сущностями</title>
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+
+<div class="nav">
+    <a href="/">Главная</a>
+    <a href="/users">Пользователи</a>
+    <a href="/categories">Категории</a>
+    <a href="/operations">Операции</a>
+</div>
+<th:block th:fragment="content">
+<h1>Управление сущностями</h1>
+
+<h2>Пользователи</h2>
+<a href="/users">Просмотреть список пользователей</a>
+
+<h2>Категории</h2>
+<a href="/categories">Просмотреть список категорий</a>
+
+<h2>Операции</h2>
+<a href="/operations">Просмотреть список операций</a>
+</th:block>
+
+<h2>Swagger</h2>
+<a href="http://localhost:8080/swagger-ui.html">Просмотреть документацию API</a>
+</th:block>

@@ -1,0 +1,39 @@
+<head xmlns:th="http://www.w3.org/1999/xhtml">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+
+<div class="nav">
+    <a href="/">Главная</a>
+    <a href="/users">Пользователи</a>
+    <a href="/categories">Категории</a>
+    <a href="/operations">Операции</a>
+</div>
+<th:block th:fragment="content">
+<h1>Создание новой операции</h1>
+<form action="#" th:action="@{/operations}" method="post" th:object="${operation}">
+  <input type="number" step="0.01" min="0" th:field="*{amount}" placeholder="Сумма" required />
+  <div th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}" class="error"></div>
+
+  <input type="date" th:field="*{date}" placeholder="Дата" required />
+  <div th:if="${#fields.hasErrors('date')}" th:errors="*{date}" class="error"></div>
+
+  <textarea th:field="*{description}" placeholder="Описание"></textarea>
+  <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="error"></div>
+
+  <select th:field="*{category}" required>
+    <option value="">Выберите категорию</option>
+    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+  </select>
+  <div th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="error"></div>
+
+  <select th:field="*{user}" required>
+    <option value="">Выберите пользователя</option>
+    <option th:each="usr : ${users}" th:value="${usr.id}" th:text="${usr.username}"></option>
+  </select>
+  <div th:if="${#fields.hasErrors('user')}" th:errors="*{user}" class="error"></div>
+
+  <button type="submit">Создать операцию</button>
+</form>
+<a href="/operations">Назад к списку операций</a>
+</th:block>

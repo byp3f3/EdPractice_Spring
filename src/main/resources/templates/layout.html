@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Управление сущностями</title>
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+<body>
+    <div class="header">
+        <h1>Управление сущностями</h1>
+    </div>
+    
+    <div class="nav">
+        <a href="/">Главная</a>
+        <a href="/users">Пользователи</a>
+        <a href="/categories">Категории</a>
+        <a href="/operations">Операции</a>
+    </div>
+    
+    <div class="container">
+        <div class="content">
+            <th:block th:replace="${content}"></th:block>
+        </div>
+    </div>
+</body>
+</html>

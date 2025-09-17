@@ -1,0 +1,39 @@
+<head xmlns:th="http://www.w3.org/1999/xhtml">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+
+<div class="nav">
+    <a href="/">Главная</a>
+    <a href="/users">Пользователи</a>
+    <a href="/categories">Категории</a>
+    <a href="/operations">Операции</a>
+</div>
+<th:block th:fragment="content">
+<h1>Список категорий</h1>
+<form action="#" th:action="@{/categories}" method="post" th:object="${category}">
+  <input type="text" th:field="*{name}" placeholder="Название категории" required />
+  <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error"></div>
+
+  <select th:field="*{operationType}" required>
+    <option value="">Выберите тип операции</option>
+    <option value="INCOME">Доход</option>
+    <option value="EXPENSE">Расход</option>
+  </select>
+  <div th:if="${#fields.hasErrors('operationType')}" th:errors="*{operationType}" class="error"></div>
+
+  <button type="submit">Добавить категорию</button>
+</form>
+
+<h2>Существующие категории:</h2>
+<ul>
+  <li th:each="category : ${categories}">
+    <span th:text="${category.name}">Название категории</span> -
+    <span th:text="${category.operationTypeDisplay}">Тип операции</span>
+    <div class="actions">
+      <a th:href="@{/categories/edit/{id}(id=${category.id})}">Редактировать</a>
+      <a th:href="@{/categories/delete/{id}(id=${category.id})}" class="delete-link" onclick="return confirm('Вы уверены, что хотите удалить?');">Удалить</a>
+    </div>
+  </li>
+</ul>
+</th:block>

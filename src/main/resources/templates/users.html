@@ -1,0 +1,40 @@
+<head xmlns:th="http://www.w3.org/1999/xhtml">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+
+<div class="nav">
+    <a href="/">Главная</a>
+    <a href="/users">Пользователи</a>
+    <a href="/categories">Категории</a>
+    <a href="/operations">Операции</a>
+</div>
+<th:block th:fragment="content">
+<h1>Список пользователей</h1>
+<form action="#" th:action="@{/users}" method="post" th:object="${user}">
+  <input type="text" th:field="*{username}" placeholder="Имя пользователя" required />
+  <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error"></div>
+
+  <input type="email" th:field="*{email}" placeholder="Email" required />
+  <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error"></div>
+
+  <input type="password" th:field="*{password}" placeholder="Пароль" required />
+  <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error"></div>
+
+  <button type="submit">Добавить пользователя</button>
+</form>
+
+<h2>Существующие пользователи:</h2>
+<ul>
+  <li th:each="user : ${users}">
+    <div>
+      <span th:text="${user.username}">Имя пользователя</span> -
+      <span th:text="${user.email}">Email пользователя</span>
+    </div>
+    <div class="actions">
+      <a th:href="@{/users/edit/{id}(id=${user.id})}">Редактировать</a>
+      <a th:href="@{/users/delete/{id}(id=${user.id})}" class="delete-link" onclick="return confirm('Вы уверены, что хотите удалить?');">Удалить</a>
+    </div>
+  </li>
+</ul>
+</th:block>

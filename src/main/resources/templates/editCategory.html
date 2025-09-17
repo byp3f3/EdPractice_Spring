@@ -1,0 +1,29 @@
+<head xmlns:th="http://www.w3.org/1999/xhtml">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+</head>
+
+<div class="nav">
+    <a href="/">Главная</a>
+    <a href="/users">Пользователи</a>
+    <a href="/categories">Категории</a>
+    <a href="/operations">Операции</a>
+</div>
+<th:block th:fragment="content">
+<h1>Редактирование категории</h1>
+<form action="#" th:action="@{/categories/update}" method="post" th:object="${category}">
+  <input type="hidden" th:field="*{id}" />
+  <input type="text" th:field="*{name}" placeholder="Название категории" required />
+  <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error"></div>
+
+  <select th:field="*{operationType}" required>
+    <option value="">Выберите тип операции</option>
+    <option value="INCOME" th:selected="${category.operationType == T(com.example.project2.model.CategoryModel.OperationType).INCOME}">Доход</option>
+    <option value="EXPENSE" th:selected="${category.operationType == T(com.example.project2.model.CategoryModel.OperationType).EXPENSE}">Расход</option>
+  </select>
+  <div th:if="${#fields.hasErrors('operationType')}" th:errors="*{operationType}" class="error"></div>
+
+  <button type="submit">Обновить категорию</button>
+</form>
+<a href="/categories">Назад к списку категорий</a>
+</th:block>
