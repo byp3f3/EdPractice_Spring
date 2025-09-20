@@ -1,0 +1,26 @@
+spring:
+  config:
+    name: project2
+  datasource:
+    url: jdbc:postgresql://localhost:5432/flowerroom
+    username: postgres
+    password: 124
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        # Add logging for JDBC parameters
+        use_sql_comments: true
+        order_inserts: true
+        order_updates: true
+server:
+  port: 8080
+
+upload:
+  path: ./uploads

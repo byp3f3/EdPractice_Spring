@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление заказами - FlowerRoom</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="container mt-4">
+        <h1>Управление заказами</h1>
+        
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <form method="get" th:action="@{/admin/orders}">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="search" placeholder="Поиск по email пользователя..." th:value="${searchQuery}">
+                        <button class="btn btn-outline-secondary" type="submit">Поиск</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div th:if="${orders.isEmpty()}" class="alert alert-info">
+            <span th:if="${searchQuery != null and !searchQuery.isEmpty()}">По вашему запросу заказы не найдены.</span>
+            <span th:unless="${searchQuery != null and !searchQuery.isEmpty()}">Заказы не найдены.</span>
+        </div>
+        
+        <div th:unless="${orders.isEmpty()}">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Пользователь</th>
+                        <th>Дата</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="order : ${orders}">
+                        <td th:text="${order.id}">1</td>
+                        <td th:text="${order.user.email}">email@example.com</td>
+                        <td th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</td>
+                        <td th:text="${order.totalAmount}">Сумма</td>
+                        <td>
+                            <form method="post" th:action="@{/admin/orders/{id}/status(id=${order.id})}">
+                                <select name="status" class="form-select" style="display: inline-block; width: auto;">
+                                    <option value="PENDING" th:selected="${order.status.name() == 'PENDING'}">В обработке</option>
+                                    <option value="PROCESSING" th:selected="${order.status.name() == 'PROCESSING'}">Обрабатывается</option>
+                                    <option value="SHIPPED" th:selected="${order.status.name() == 'SHIPPED'}">Отправлен</option>
+                                    <option value="DELIVERED" th:selected="${order.status.name() == 'DELIVERED'}">Доставлен</option>
+                                    <option value="CANCELLED" th:selected="${order.status.name() == 'CANCELLED'}">Отменен</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Обновить</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-sm btn-info">Просмотр</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

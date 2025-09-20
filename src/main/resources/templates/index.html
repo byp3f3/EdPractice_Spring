@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FlowerRoom - Магазин растений</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <div class="container mt-4">
+        <h1>Добро пожаловать в FlowerRoom</h1>
+        <p>Лучший магазин растений в городе!</p>
+
+        <h2>Категории</h2>
+        <div class="row">
+            <div th:each="category : ${categories}" class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${category.name}">Category Name</h5>
+                        <p class="card-text" th:text="${category.description}">Category Description</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Популярные товары</h2>
+        <div class="row">
+            <div th:each="product : ${products}" class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${product.name}">Product Name</h5>
+                        <p class="card-text" th:text="${product.description}">Product Description</p>
+                        <p class="card-text"><strong th:text="${product.price}">Price</strong> руб.</p>
+                        <a href="#" class="btn btn-primary">Добавить в корзину</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

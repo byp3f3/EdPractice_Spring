@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Header Fragment</title>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light" th:fragment="header">
+        <div class="container">
+            <a class="navbar-brand" href="/">FlowerRoom</a>
+            <!-- Guest navigation -->
+            <div th:if="${!isLoggedIn}" class="navbar-nav ms-auto">
+                <a class="nav-link" href="/login">Вход</a>
+                <a class="nav-link" href="/register">Регистрация</a>
+            </div>
+            
+
+            <div th:if="${isLoggedIn}" class="navbar-nav ms-auto">
+                <!-- Regular users can access cart and orders -->
+                <div th:if="${userRole == 'ROLE_USER'}" class="navbar-nav">
+                    <a class="nav-link" href="/cart">Корзина</a>
+                    <a class="nav-link" href="/orders">Мои заказы</a>
+                </div>
+                
+                <a class="nav-link" href="/profile">Профиль</a>
+                
+
+                <div th:if="${userRole == 'ROLE_MANAGER' || userRole == 'ROLE_ADMIN'}" class="navbar-nav">
+                    <a class="nav-link" href="/manager/products">Управление товарами</a>
+                    <a class="nav-link" href="/manager/categories">Управление категориями</a>
+                    <a class="nav-link" href="/manager/orders">Управление заказами</a>
+                </div>
+                
+
+                <div th:if="${userRole == 'ROLE_ADMIN'}" class="navbar-nav">
+                    <a class="nav-link" href="/admin/users">Управление пользователями</a>
+                </div>
+                
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-link nav-link">Выход</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>
